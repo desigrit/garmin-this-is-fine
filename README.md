@@ -34,15 +34,17 @@ The temperature and status icons share the clock bubble. Day and night follow su
 
 ## Build and install
 
-The target is the 47 mm fēnix 6 Sapphire with a 260 × 260 MIP display. In Garmin Connect IQ SDK Manager, install an SDK and select **Devices → API level 3.4 → fēnix 6 Pro / 6 Sapphire**. The product ID is `fenix6pro`.
+The target is the 47 mm fēnix 6 Sapphire with a 260 × 260 MIP display.
 
-1. With Java 11 or later installed, run this from the project folder in PowerShell 7.
+For a ready-to-install build, download the signed watch face and start at step 2. [Download ThisIsFine.prg](https://github.com/desigrit/garmin-this-is-fine/releases/latest/download/ThisIsFine.prg)
+
+1. To build from source, install Java 11 or later and a Garmin Connect IQ SDK. In SDK Manager, select **Devices → API level 3.4 → fēnix 6 Pro / 6 Sapphire** (`fenix6pro`). Run this from the project folder in PowerShell 7.
 
    ```powershell
    .\tools\build.ps1
    ```
 
-2. Connect the watch by USB. In Windows File Explorer, open **This PC → fenix 6 Sapphire → Primary → GARMIN → Apps**. Copy **`bin\ThisIsFine.prg`** directly into **Apps**, alongside the `LOGS`, `DATA`, and `SETTINGS` folders.
+2. Connect the watch by USB. In Windows File Explorer, open **This PC → fenix 6 Sapphire → Primary → GARMIN → Apps**. Copy **`ThisIsFine.prg`** directly into **Apps**, alongside the `LOGS`, `DATA`, and `SETTINGS` folders. A local build puts the file in `bin`.
 3. Disconnect the watch. From the watch face, hold **MENU**, choose **Watch Face**, select **This Is Fine**, and press **START → Apply**.
 
 The Windows build script creates a local signing key for future updates. To use an existing key, pass `-DeveloperKey`. On macOS or Linux, build with the SDK compiler and your signing key.
