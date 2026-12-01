@@ -2,4 +2,6 @@
     <font id="ClockWide" filename="ClockWide.fnt" antialias="true"/>
     <font id="ClockCompact" filename="ClockCompact.fnt" antialias="true"/>
     <font id="WeatherSmall" filename="WeatherSmall.fnt" antialias="true"/>
+    <font id="JerseyDay" filename="JerseyDay.fnt" antialias="false"/>
+    <font id="JerseyMonth" filename="JerseyMonth.fnt" antialias="false"/>
 </fonts>

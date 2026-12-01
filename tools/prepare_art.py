@@ -73,6 +73,10 @@ def quant_ink(image):
 
 def build_scene():
     atlas = Image.open(ART / "scene-compact.png").convert("RGB")
+    jersey = Image.open(ART / "jersey.png").convert("RGBA")
+    for y in (0, SIZE):
+        for x in range(0, atlas.width, SIZE):
+            atlas.paste(jersey, (x + 106, y + 148), jersey)
     masks = Image.open(ART / "window-atlas.png").convert("RGBA").getchannel("A")
     disk = Image.new("L", (SIZE, SIZE))
     ImageDraw.Draw(disk).ellipse((2, 2, 257, 257), fill=255)
@@ -241,6 +245,20 @@ def build_fonts():
     ImageDraw.Draw(degree).ellipse((1,1,30,30), outline=255, width=8)
     entries.extend([("-",minus,5,5),("°",degree.resize((4,4),LANCZOS),0,5)])
     bmfont("WeatherSmall", 11, entries)
+
+    # Two rows of hand-lettered glyphs at their final display size.
+    lettering = Image.open(ART / "jersey-type.png").convert("L")
+    month_letters = sorted(set("JanFebMarAprMayJunJulAugSepOctNovDec"))
+    for name, chars, y, cell, height in [
+            ("JerseyDay", "0123456789", 0, 8, 9),
+            ("JerseyMonth", month_letters, 10, 6, 6)]:
+        entries = []
+        for i, ch in enumerate(chars):
+            glyph = lettering.crop((i*cell, y, (i+1)*cell, y+height))
+            left, _, right, _ = glyph.getbbox()
+            glyph = glyph.crop((left, 0, right, height))
+            entries.append((ch, glyph, 0, glyph.width+1))
+        bmfont(name, height, entries)
 
 
 if __name__ == "__main__":

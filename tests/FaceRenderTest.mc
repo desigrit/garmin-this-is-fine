@@ -1,6 +1,7 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Test;
+import Toybox.WatchUi;
 
 (:test)
 function renderClockAndWakeFrames(logger as Test.Logger) as Boolean {
@@ -13,6 +14,8 @@ function renderClockAndWakeFrames(logger as Test.Logger) as Boolean {
     var scene = new FineScene();
     var data = new FaceData();
     data.charge = 10;
+    data.jerseyDay = "30";
+    data.jerseyMonth = "Nov";
 
     for (var theme = 0; theme < 2; theme += 1) {
         data.night = (theme == 1);
@@ -33,6 +36,35 @@ function renderClockAndWakeFrames(logger as Test.Logger) as Boolean {
         scene.rest();
         scene.draw(dc, data, 0, FaceRules.CLOCK);
     }
+    scene.release();
+    return true;
+}
+
+(:test)
+function jerseyFitsNativeDisplay(logger as Test.Logger) as Boolean {
+    // Use the device palette for the room tiles and include the whole print
+    // area. Exercise one pose per theme to leave room for the test buffer.
+    var bitmap = new Graphics.BufferedBitmap({:width => 156, :height => 177});
+    var dc = bitmap.getDc();
+    var digits = WatchUi.loadResource(Rez.Fonts.JerseyDay) as WatchUi.FontResource;
+    var letters = WatchUi.loadResource(Rez.Fonts.JerseyMonth) as WatchUi.FontResource;
+    var dayHeight = dc.getFontHeight(digits);
+    var monthHeight = dc.getFontHeight(letters);
+    Test.assert(dayHeight >= 8 && dayHeight <= 10);
+    Test.assert(monthHeight >= 5 && monthHeight <= 7);
+    Test.assert(dc.getTextWidthInPixels("30", digits) <= 19);
+    Test.assert(dc.getTextWidthInPixels("May", letters) <= 19);
+
+    var scene = new FineScene();
+    var data = new FaceData();
+    data.clock = "8:08";
+    data.jerseyDay = "30";
+    data.jerseyMonth = "Nov";
+    scene.draw(dc, data, 0, FaceRules.CLOCK);
+    data.night = true;
+    data.jerseyDay = "1";
+    data.jerseyMonth = "Dec";
+    scene.draw(dc, data, 3, FaceRules.FINE);
     scene.release();
     return true;
 }
