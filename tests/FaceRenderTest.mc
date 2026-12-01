@@ -42,13 +42,9 @@ function renderClockAndWakeFrames(logger as Test.Logger) as Boolean {
 
 (:test)
 function jerseyFitsNativeDisplay(logger as Test.Logger) as Boolean {
-    // The room tiles have up to 16 colors. At four bits per pixel this
-    // reaches the printed chest using about the same memory as the clock test.
-    var bitmap = new Graphics.BufferedBitmap({:width => 162, :height => 181,
-        :palette => [0x000000, 0xFFFFFF, 0x555555, 0xAAAAAA,
-                     0xFFAA00, 0xAA5500, 0xFF5500, 0xFFFF00,
-                     0x55FFAA, 0x005555, 0x55AAFF, 0x000055,
-                     0xFFAAAA, 0xFF5555, 0x0000FF, 0xFFFFAA]});
+    // Use the device palette for the room tiles and include the whole print
+    // area. Exercise one pose per theme to leave room for the test buffer.
+    var bitmap = new Graphics.BufferedBitmap({:width => 156, :height => 177});
     var dc = bitmap.getDc();
     var digits = WatchUi.loadResource(Rez.Fonts.JerseyDay) as WatchUi.FontResource;
     var letters = WatchUi.loadResource(Rez.Fonts.JerseyMonth) as WatchUi.FontResource;
