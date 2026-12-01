@@ -13,6 +13,8 @@ function renderClockAndWakeFrames(logger as Test.Logger) as Boolean {
     var scene = new FineScene();
     var data = new FaceData();
     data.charge = 10;
+    data.jerseyDay = "30";
+    data.jerseyMonth = "Nov";
 
     for (var theme = 0; theme < 2; theme += 1) {
         data.night = (theme == 1);

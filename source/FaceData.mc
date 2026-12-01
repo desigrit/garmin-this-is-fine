@@ -2,10 +2,15 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
+import Toybox.Time.Gregorian;
 import Toybox.Weather;
 
 class FaceData {
+    private const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     var clock as String = "";
+    var jerseyDay as String = "";
+    var jerseyMonth as String = "";
     var weather as String = "--°";
     var charge as Number = 100;
     var alarm as Boolean = false;
@@ -20,14 +25,21 @@ class FaceData {
     private var _temp as Numeric?;
     private var _observedAt as Number?;
 
+    function updateClock(now as Time.Moment, is24Hour as Boolean) as Gregorian.Info {
+        var local = Gregorian.info(now, Time.FORMAT_SHORT);
+        clock = FaceRules.clockLabel(local.hour, local.min, is24Hour);
+        jerseyDay = local.day.toString();
+        jerseyMonth = MONTH_NAMES[(local.month as Number) - 1];
+        return local;
+    }
+
     // Called on display and wake, then at minute boundaries, never by each fire pose.
     function refresh() as Number {
         var now = Time.now();
         var stamp = now.value();
         minuteId = stamp / 60;
-        var local = System.getClockTime();
         var settings = System.getDeviceSettings();
-        clock = FaceRules.clockLabel(local.hour, local.min, settings.is24Hour);
+        var local = updateClock(now, settings.is24Hour);
         charge = Math.round(System.getSystemStats().battery).toNumber();
         alarm = settings.alarmCount > 0;
         phone = settings.phoneConnected;

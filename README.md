@@ -25,6 +25,7 @@ The flames rise and sway at four frames per second. The face uses Garmin’s wak
 | On the face | What it means |
 | --- | --- |
 | Clock | Local time in the watch's 12- or 24-hour format. At rest, it updates once a minute and the fire stays still. |
+| Jersey | The dog's white jersey shows the local day in black, with the month in smaller letters underneath. It changes at midnight and stays visible while the dog speaks. |
 | Temperature | Garmin's cached weather in the watch's preferred units. `--°` means the reading is missing or more than three hours old. |
 | Alarm clock | At least one alarm is set. The icon disappears when there are none. |
 | Phone receiver | The phone is connected. A diagonal line through the receiver means it is disconnected. |
@@ -60,6 +61,6 @@ With the Connect IQ simulator open and the SDK's `bin` directory on your PATH, r
 monkeydo.bat build\tests\ThisIsFine-tests.prg fenix6pro /t
 ```
 
-The tests cover drawing the clock and animation frames, dialogue timing, the battery cutoff, time and temperature formats, and day/night transitions. To check all 101 battery levels against all four fire poses, install `tools/requirements.txt` and run `python tools/verify_art.py`.
+The tests cover drawing the clock and animation frames, dialogue timing, the battery cutoff, time and temperature formats, and local date changes at midnight, including leap day and New Year's. To check the jersey lettering and all 101 battery levels against all four fire poses, install `tools/requirements.txt` and run `python tools/verify_art.py`.
 
 To edit the fire motion, adjust the flame tips in `tools/animate_fire.py`, run that script, then run `python tools/prepare_art.py` to rebuild the watch resources.

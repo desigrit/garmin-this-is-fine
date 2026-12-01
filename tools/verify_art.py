@@ -4,6 +4,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from functools import lru_cache
+from datetime import date, timedelta
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 from prepare_art import ART, FONTS, MOVING, OCCLUSION, OUT, SKY, STATIC
@@ -79,8 +80,17 @@ def text(im, name, msg, cx, cy):
         x += advance
 
 
-def draw_face(mode, pose, charge, clock, temp, alarm, phone, line=None):
+MONTH_NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def print_date(im, when):
+    text(im, "JerseyDay", str(when.day), 143, 165)
+    text(im, "JerseyMonth", MONTH_NAMES[when.month-1], 143, 174)
+
+
+def draw_face(mode, pose, charge, clock, temp, alarm, phone, line=None, when=None):
     im = sky(mode,pose,charge)
+    print_date(im, when or date.today())
     if line:
         ink=mark(line); im.alpha_composite(ink,(130-ink.width//2,55-ink.height//2))
         return im
@@ -94,6 +104,33 @@ def draw_face(mode, pose, charge, clock, temp, alarm, phone, line=None):
 
 
 def verify():
+    # Every printable date must sit entirely on white cloth, clear of the
+    # seams and the dog's paw. Include single digits and lowercase descenders.
+    print_area = (131, 160, 155, 177)
+    blank = room("Day", 0)
+    for mode in ("Day", "Night"):
+        for pose in range(4):
+            assert room(mode, pose).crop(print_area).tobytes() == blank.crop(print_area).tobytes()
+            reference = None
+            for line in (None, "ThisIsFine", "SendCoffee"):
+                face = draw_face(mode, pose, 40, "8:08", "64°", True, True, line, date(2026, 11, 30))
+                printed = face.crop(print_area).tobytes()
+                assert printed != blank.crop(print_area).tobytes()
+                assert reference is None or printed == reference
+                reference = printed
+    seen = set()
+    for offset in range(366):
+        day = date(2024, 1, 1) + timedelta(days=offset)
+        ink = Image.new("RGBA", blank.size, "white")
+        print_date(ink, day)
+        mask = ImageChops.invert(ink.convert("L"))
+        left, top, right, bottom = mask.getbbox()
+        assert print_area[0] <= left < right <= print_area[2] and (top, bottom) in ((161,176),(161,177)), day
+        assert mask.crop((left, 170, right, 171)).getbbox() is None, day
+        assert ImageChops.multiply(ImageChops.invert(blank.convert("RGB").convert("L")), mask).getbbox() is None, day
+        seen.add(mask.crop(print_area).tobytes())
+    assert len(seen) == 366
+
     # Garmin consumes font coverage from grayscale, not the alpha channel.
     # Require midtones so the compiler can retain smoothed stroke edges.
     for name in ("ClockWide", "ClockCompact", "WeatherSmall"):
@@ -196,6 +233,6 @@ if __name__ == "__main__":
         for i, spec in enumerate([("Day",0,100,"8:08","64°",True,True,None),
                                   ("Day",1,6,"12:45","--°",False,False,"ThisIsFine"),
                                   ("Night",0,26,"22:36","-3°",False,False,None)]):
-            im.paste(draw_face(*spec).convert("RGB"),(i*260,0))
+            im.paste(draw_face(*spec, when=date(2026, 11, 30)).convert("RGB"),(i*260,0))
         options.sheet.parent.mkdir(parents=True,exist_ok=True)
         im.save(options.sheet,optimize=True)

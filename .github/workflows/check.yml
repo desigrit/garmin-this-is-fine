@@ -1,0 +1,53 @@
+name: Watch face checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fenix6:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      TZ: America/Los_Angeles
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify native artwork
+        run: |
+          python3 -m pip install -r tools/requirements.txt
+          python3 tools/verify_art.py
+      - uses: DuckSoft/setup-connectiq-actions@64f7145dcd1087c262d89f5f714fa03af27b3cba
+        with:
+          sdk-version: '9.3.0'
+          install-simulator-dependencies: 'true'
+      - name: Build the release and tests for the fēnix 6 Sapphire
+        run: |
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 2>/dev/null |
+            openssl pkcs8 -topk8 -nocrypt -outform DER -out "$RUNNER_TEMP/test-key.der"
+          flags=(-f monkey.jungle -d fenix6pro -y "$RUNNER_TEMP/test-key.der" -w -l 3)
+          monkeyc "${flags[@]}" -r -o "$RUNNER_TEMP/ThisIsFine.prg"
+          monkeyc "${flags[@]}" -t -o "$RUNNER_TEMP/ThisIsFine-tests.prg"
+      - name: Run device tests under a virtual display
+        timeout-minutes: 3
+        shell: xvfb-run -a dbus-run-session -- bash -euo pipefail {0}
+        run: |
+          simulator >"$RUNNER_TEMP/simulator.log" 2>&1 &
+          sim_pid=$!
+          trap 'kill "$sim_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/simulator.log"' EXIT
+          for i in {1..60}; do
+            kill -0 "$sim_pid"
+            if (: >/dev/tcp/127.0.0.1/1234) 2>/dev/null; then break; fi
+            sleep 0.5
+          done
+
+          log="$RUNNER_TEMP/device-tests.log"
+          # Some SDK versions return 1 after printing a passing test summary.
+          status=0
+          timeout 100s monkeydo "$RUNNER_TEMP/ThisIsFine-tests.prg" fenix6pro -t >"$log" 2>&1 || status=$?
+          cat "$log"
+          test "$status" -le 1
+          grep -Fq jerseyAtLocalMidnight "$log"
+          grep -Eq "^PASSED \(passed=[1-9][0-9]*, failed=0, errors=0\)[[:space:]]*$" "$log"
